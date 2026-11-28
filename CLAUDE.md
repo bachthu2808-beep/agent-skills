@@ -1,4 +1,6 @@
-# agent-skills
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 This is the agent-skills project — a collection of production-grade engineering skills for AI coding agents.
 
@@ -17,6 +19,8 @@ docs/         → Setup guides for different tools
 ```
 
 ## Skills by Phase
+
+**Meta:** using-agent-skills (exempt from the required-section checks)
 
 **Define:** interview-me, idea-refine, spec-driven-development
 **Plan:** planning-and-task-breakdown
@@ -40,9 +44,19 @@ Before adding a new skill or significantly reworking an existing one, run the pr
 
 ## Commands
 
-- `npm test` — Not applicable (this is a documentation project)
-- Validate: Check that all SKILL.md files have valid YAML frontmatter with name and description
-- Evals: `node scripts/run-evals.js` — trigger/routing evals for every skill (CI); `--behavioral <skill>` for graded runs
+No `package.json` or build step; the scripts are plain Node and are what CI (`.github/workflows/test-plugin-install.yml`) runs.
+
+- `node scripts/validate-skills.js` — frontmatter, naming and required sections for every `skills/*/SKILL.md`
+- `node scripts/validate-commands.js` — slash-command parity (see below)
+- `node scripts/run-evals.js` — Tier 2 trigger/routing evals over all skill descriptions (cases in `evals/cases/<skill>.json`)
+- `node scripts/run-evals.js --behavioral <skill> [--dry-run]` — Tier 3 graded run of one skill through headless `claude -p`; spends tokens, `--dry-run` only prints the plan
+- `claude plugin validate .` — validates `plugin.json` / marketplace manifests
+
+A Tier 2 failure usually means the skill's description needs fixing, not the eval. See `evals/README.md`.
+
+## Slash-command parity
+
+Each command exists in three places that must stay in sync: `.claude/commands/*.md` (Claude Code), `.gemini/commands/*.toml` (Gemini CLI) and `commands/*.toml` (Antigravity). Adding or renaming a command means touching all three, with an identical `description` field; prompt bodies may differ per tool. `/plan` maps to `planning.toml` in the TOML directories.
 
 ## Pull Requests
 
